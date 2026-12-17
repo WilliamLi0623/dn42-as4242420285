@@ -1,7 +1,5 @@
 {
-  "annotations": {
-    "list": []
-  },
+  "annotations": { "list": [] },
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -10,78 +8,91 @@
   "panels": [
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 5, "w": 8, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "options": { "0": { "color": "red", "text": "DOWN" }, "1": { "color": "green", "text": "UP" } }, "type": "value" }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] }
+        }
+      },
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
       "id": 1,
-      "title": "BGP Sessions Established",
+      "title": "BGP Sessions Up (eBGP + iBGP)",
       "type": "stat",
-      "targets": [
-        { "expr": "dn42_bgp_session_up", "legendFormat": "{{pop}} / {{peer}} ({{type}})" }
-      ]
+      "targets": [ { "expr": "dn42_bgp_session_up", "legendFormat": "{{pop}} / {{peer}} ({{type}})" } ]
     },
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 5, "w": 8, "x": 8, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "options": { "0": { "color": "orange", "text": "WITHDRAWN" }, "1": { "color": "green", "text": "ANNOUNCED" } }, "type": "value" }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "orange", "value": null }, { "color": "green", "value": 1 } ] }
+        }
+      },
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 0 },
       "id": 2,
-      "title": "Anycast VIP Announced",
+      "title": "Anycast VIP Status (172.21.114.254)",
       "type": "stat",
-      "targets": [
-        { "expr": "dn42_anycast_announced", "legendFormat": "{{pop}}" }
-      ]
+      "targets": [ { "expr": "dn42_anycast_announced", "legendFormat": "{{pop}}" } ]
     },
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 5, "w": 8, "x": 16, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 0 },
       "id": 3,
       "title": "WireGuard Handshake Age (s)",
       "type": "stat",
-      "targets": [
-        { "expr": "dn42_wg_handshake_age_seconds", "legendFormat": "{{pop}} / {{iface}}" }
-      ]
+      "targets": [ { "expr": "dn42_wg_handshake_age_seconds", "legendFormat": "{{pop}} / {{iface}}" } ]
     },
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+      "fieldConfig": { "defaults": { "unit": "ms" } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
       "id": 4,
       "title": "Babel Inter-Region RTT (ms)",
       "type": "timeseries",
-      "targets": [
-        { "expr": "dn42_babel_neighbor_rtt_ms", "legendFormat": "{{pop}} -> {{iface}}" }
-      ]
+      "targets": [ { "expr": "dn42_babel_neighbor_rtt_ms", "legendFormat": "{{pop}} -> {{iface}}" } ]
     },
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
       "id": 5,
-      "title": "Global DN42 Networks in Routing Tables",
+      "title": "Global DN42 Prefixes (master4 / master6)",
       "type": "timeseries",
-      "targets": [
-        { "expr": "dn42_networks_total{table=~\"master4|master6\"}", "legendFormat": "{{pop}} / {{table}}" }
-      ]
+      "targets": [ { "expr": "dn42_networks_total{table=~\"master4|master6\"}", "legendFormat": "{{pop}} / {{table}}" } ]
     },
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 13 },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 14 },
       "id": 6,
+      "title": "RPKI ROA Table Entries",
+      "type": "timeseries",
+      "targets": [ { "expr": "dn42_routes_total{table=~\"dn42_roa|dn42_roa_v6\"}", "legendFormat": "{{pop}} / {{table}}" } ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 14 },
+      "id": 7,
       "title": "BGP Routes Imported per Peer",
       "type": "timeseries",
-      "targets": [
-        { "expr": "dn42_bgp_routes_imported", "legendFormat": "{{pop}} / {{peer}} ({{afi}})" }
-      ]
+      "targets": [ { "expr": "dn42_bgp_routes_imported", "legendFormat": "{{pop}} / {{peer}} ({{afi}})" } ]
     },
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 13 },
-      "id": 7,
-      "title": "eBGP Routes Exported (Strict No-Transit = 1)",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 14 },
+      "id": 8,
+      "title": "Strict No-Transit Audit (eBGP Exported = 1)",
       "type": "timeseries",
-      "targets": [
-        { "expr": "dn42_bgp_routes_exported{type=\"ebgp\"}", "legendFormat": "{{pop}} / {{peer}} ({{afi}})" }
-      ]
+      "targets": [ { "expr": "dn42_bgp_routes_exported{type=\"ebgp\"}", "legendFormat": "{{pop}} / {{peer}} ({{afi}})" } ]
     }
   ],
   "schemaVersion": 39,
   "tags": ["dn42", "bgp", "anycast", "bird2"],
   "time": { "from": "now-6h", "to": "now" },
   "title": "DN42 AS4242420285 Multi-Region Backbone",
+  "uid": "dn42-as4242420285",
   "version": 1
 }

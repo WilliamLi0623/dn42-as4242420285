@@ -8,6 +8,7 @@ Production-style, multi-region DN42 Autonomous System (`AS4242420285`) spanning 
 
 ```mermaid
 flowchart LR
+    STOR["Sidereal Toronto (AS4242422016)"] -->|eBGP MP-BGP + WG| WAT
     KLA["Kioubit LA (AS4242423914)"] -->|eBGP MP-BGP + WG| SJC
     STYO["Sidereal Tokyo (AS4242422016)"] -->|eBGP MP-BGP + WG| TYO
     KHK["Kioubit HK (AS4242423914)"] -->|eBGP MP-BGP + WG| OSA
@@ -60,8 +61,8 @@ flowchart LR
      - Automatic recovery when drain marker is removed.
 
 5. **Prometheus & Grafana Observability**
-   - `dn42-metrics-export.py` writes Prometheus textfile metrics to `/var/lib/prometheus/node-exporter/dn42.prom` every 15s (reusing existing `prometheus-node-exporter :9100`).
-   - Ready-to-import dashboard in [monitoring/grafana-dn42-dashboard.json](monitoring/grafana-dn42-dashboard.json).
+   - `dn42-metrics-export.py` writes Prometheus textfile metrics to `/var/lib/prometheus/node-exporter/dn42.prom` every 15s (reusing existing `prometheus-node-exporter :9100`, scraped by VictoriaMetrics).
+   - Ready-to-import 8-panel dashboard in [monitoring/grafana-dn42-dashboard.json](monitoring/grafana-dn42-dashboard.json) (BGP session health across all 4 eBGP + 12 iBGP links, Anycast VIP state, WG handshake age, Babel RTT, global v4/v6 prefix count, RPKI ROA entries, and No-Transit export audit).
 
 ---
 
