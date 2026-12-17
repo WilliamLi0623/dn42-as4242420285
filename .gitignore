@@ -1,0 +1,30 @@
+# Private keys & certificates
+*.key
+*.pem
+*.pub.local
+private.key
+public.key
+allowed_signers
+
+# Runtime / local secrets and WireGuard peer configs
+wg-*.conf
+.env
+*.env
+!*.env.example
+secrets.*
+inventory.local.*
+node.env
+anycast.env
+
+# Rendered local router configs & ROA caches
+roa_dn42*.conf
+bird.conf
+peers/*.conf
+!peers/.gitkeep
+
+# OS / Editor / Python artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+*.tmp

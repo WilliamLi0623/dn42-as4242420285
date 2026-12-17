@@ -1,0 +1,53 @@
+{
+  "asn": 4242420285,
+  "prefixes": {
+    "ipv4": "172.21.114.192/26",
+    "ipv6": "fd64:1031:4cf0::/48"
+  },
+  "anycast": {
+    "ipv4": "172.21.114.254/32",
+    "ipv6": "fd64:1031:4cf0:ffff::1/128"
+  },
+  "nodes": [
+    {
+      "name": "sjc",
+      "region": "San Jose, US",
+      "dn42_region_community": 44,
+      "router_id": "172.21.114.193",
+      "loopback_v4": "172.21.114.193/32",
+      "loopback_v6": "fd64:1031:4cf0:1::1/128",
+      "link_local": "fe80::193/64",
+      "underlay_ip_placeholder": "198.51.100.11"
+    },
+    {
+      "name": "tyo",
+      "region": "Tokyo, JP",
+      "dn42_region_community": 52,
+      "router_id": "172.21.114.194",
+      "loopback_v4": "172.21.114.194/32",
+      "loopback_v6": "fd64:1031:4cf0:2::1/128",
+      "link_local": "fe80::194/64",
+      "underlay_ip_placeholder": "198.51.100.12"
+    },
+    {
+      "name": "osa",
+      "region": "Osaka, JP",
+      "dn42_region_community": 52,
+      "router_id": "172.21.114.195",
+      "loopback_v4": "172.21.114.195/32",
+      "loopback_v6": "fd64:1031:4cf0:3::1/128",
+      "link_local": "fe80::195/64",
+      "underlay_ip_placeholder": "198.51.100.13"
+    },
+    {
+      "name": "wat",
+      "region": "Waterloo, CA",
+      "dn42_region_community": 42,
+      "router_id": "172.21.114.197",
+      "loopback_v4": "172.21.114.197/32",
+      "loopback_v6": "fd64:1031:4cf0:5::1/128",
+      "link_local": "fe80::197/64",
+      "underlay_ip_placeholder": "198.51.100.14"
+    }
+  ]
+}

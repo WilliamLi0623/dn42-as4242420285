@@ -1,0 +1,13 @@
+[Unit]
+Description=DN42 Prometheus Textfile Metrics Exporter
+After=bird-dn42.service dn42-anycast-health.service
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/dn42/anycast.env
+ExecStart=/usr/bin/python3 /usr/local/sbin/dn42-metrics-export.py
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

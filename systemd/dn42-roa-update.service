@@ -1,0 +1,8 @@
+[Unit]
+Description=Update DN42 RPKI ROA tables for BIRD 2
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/dn42-roa-update.sh

@@ -1,0 +1,6 @@
+protocol bgp peer_{{PEER_NAME}} from dnpeers {
+    local {{LOCAL_LINK_LOCAL}} as OWNAS;
+    neighbor {{PEER_LINK_LOCAL}} % '{{WG_INTERFACE}}' as {{PEER_ASN}};
+    direct;
+    graceful restart on;
+}

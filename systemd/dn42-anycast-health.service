@@ -1,0 +1,14 @@
+[Unit]
+Description=DN42 Anycast Health-Check and Route Announce Controller
+Requires=dn42-netns.service bird-dn42.service
+After=dn42-netns.service bird-dn42.service dn42-anycast-http.service
+
+[Service]
+Type=simple
+NetworkNamespacePath=/var/run/netns/dn42
+ExecStart=/usr/local/sbin/dn42-anycast-health.sh
+Restart=always
+RestartSec=2s
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,87 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 5, "w": 8, "x": 0, "y": 0 },
+      "id": 1,
+      "title": "BGP Sessions Established",
+      "type": "stat",
+      "targets": [
+        { "expr": "dn42_bgp_session_up", "legendFormat": "{{pop}} / {{peer}} ({{type}})" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 5, "w": 8, "x": 8, "y": 0 },
+      "id": 2,
+      "title": "Anycast VIP Announced",
+      "type": "stat",
+      "targets": [
+        { "expr": "dn42_anycast_announced", "legendFormat": "{{pop}}" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 5, "w": 8, "x": 16, "y": 0 },
+      "id": 3,
+      "title": "WireGuard Handshake Age (s)",
+      "type": "stat",
+      "targets": [
+        { "expr": "dn42_wg_handshake_age_seconds", "legendFormat": "{{pop}} / {{iface}}" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+      "id": 4,
+      "title": "Babel Inter-Region RTT (ms)",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "dn42_babel_neighbor_rtt_ms", "legendFormat": "{{pop}} -> {{iface}}" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+      "id": 5,
+      "title": "Global DN42 Networks in Routing Tables",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "dn42_networks_total{table=~\"master4|master6\"}", "legendFormat": "{{pop}} / {{table}}" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 13 },
+      "id": 6,
+      "title": "BGP Routes Imported per Peer",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "dn42_bgp_routes_imported", "legendFormat": "{{pop}} / {{peer}} ({{afi}})" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 13 },
+      "id": 7,
+      "title": "eBGP Routes Exported (Strict No-Transit = 1)",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "dn42_bgp_routes_exported{type=\"ebgp\"}", "legendFormat": "{{pop}} / {{peer}} ({{afi}})" }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["dn42", "bgp", "anycast", "bird2"],
+  "time": { "from": "now-6h", "to": "now" },
+  "title": "DN42 AS4242420285 Multi-Region Backbone",
+  "version": 1
+}

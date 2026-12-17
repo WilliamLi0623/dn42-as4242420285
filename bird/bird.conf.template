@@ -1,0 +1,219 @@
+log syslog all;
+
+router id {{ROUTER_ID}};
+
+define OWNAS = 4242420285;
+define OWNIP = {{OWN_IP}};
+define OWNIPv6 = {{OWN_IPV6}};
+define OWNREGION = {{OWN_REGION}};
+define OWNNET = 172.21.114.192/26;
+define OWNNETv6 = fd64:1031:4cf0::/48;
+define OWNNETSET = [172.21.114.192/26+];
+define OWNNETSETv6 = [fd64:1031:4cf0::/48+];
+
+function is_self_net() -> bool {
+    return net ~ OWNNETSET;
+}
+
+function is_self_net_v6() -> bool {
+    return net ~ OWNNETSETv6;
+}
+
+function is_valid_network() -> bool {
+    return net ~ [
+        172.20.0.0/14{21,29},
+        172.20.0.0/24{28,32},
+        172.21.0.0/24{28,32},
+        172.22.0.0/24{28,32},
+        172.23.0.0/24{28,32},
+        172.31.0.0/16+,
+        10.100.0.0/14+,
+        10.127.0.0/16{16,32},
+        10.0.0.0/8{15,24}
+    ];
+}
+
+function is_valid_network_v6() -> bool {
+    return net ~ [
+        fd00::/8{44,64}
+    ];
+}
+
+function dn42_update_flags(int link_latency; int link_bandwidth; int link_crypto) {
+    if bgp_community ~ [(64511, 1..9)] then {
+        if link_latency > 5 then bgp_community.add((64511, 6));
+    } else {
+        bgp_community.add((64511, link_latency));
+    }
+    bgp_community.add((64511, link_bandwidth));
+    bgp_community.add((64511, link_crypto));
+}
+
+function dn42_apply_te_localpref() {
+    if (64511, 1) ~ bgp_community || (64511, 2) ~ bgp_community || (64511, 3) ~ bgp_community then {
+        bgp_local_pref = 120;
+    } else if (64511, 4) ~ bgp_community then {
+        bgp_local_pref = 110;
+    } else if (64511, 5) ~ bgp_community then {
+        bgp_local_pref = 100;
+    } else if (64511, 6) ~ bgp_community || (64511, 7) ~ bgp_community || (64511, 8) ~ bgp_community || (64511, 9) ~ bgp_community then {
+        bgp_local_pref = 90;
+    } else {
+        bgp_local_pref = 100;
+    }
+}
+
+roa4 table dn42_roa;
+roa6 table dn42_roa_v6;
+
+protocol static roa_v4 {
+    roa4 { table dn42_roa; };
+    include "/etc/bird/dn42/roa_dn42.conf";
+}
+
+protocol static roa_v6 {
+    roa6 { table dn42_roa_v6; };
+    include "/etc/bird/dn42/roa_dn42_v6.conf";
+}
+
+protocol device {
+    scan time 10;
+}
+
+protocol direct {
+    interface "dn42-lo", "dn42-anycast";
+    ipv4;
+    ipv6;
+}
+
+protocol kernel {
+    scan time 20;
+    ipv4 {
+        import none;
+        export filter {
+            if source = RTS_STATIC then accept;
+            krt_prefsrc = OWNIP;
+            accept;
+        };
+    };
+}
+
+protocol kernel {
+    scan time 20;
+    ipv6 {
+        import none;
+        export filter {
+            if source = RTS_STATIC then accept;
+            krt_prefsrc = OWNIPv6;
+            accept;
+        };
+    };
+}
+
+protocol static static_v4 {
+    route OWNNET unreachable;
+    ipv4 {
+        import all;
+        export none;
+    };
+}
+
+protocol static static_v6 {
+    route OWNNETv6 unreachable;
+    ipv6 {
+        import all;
+        export none;
+    };
+}
+
+protocol babel igp_babel {
+    ipv4 {
+        import where is_self_net();
+        export where source ~ [RTS_DEVICE, RTS_BABEL] && is_self_net();
+    };
+    ipv6 {
+        import where is_self_net_v6();
+        export where source ~ [RTS_DEVICE, RTS_BABEL] && is_self_net_v6();
+    };
+    interface "wg-ibgp-*" {
+        type tunnel;
+        rtt cost 96;
+        rtt min 10 ms;
+        rtt max 300 ms;
+    };
+}
+
+template bgp ibgp_peers {
+    local OWNIPv6 as OWNAS;
+    ipv4 {
+        igp table master6;
+        next hop self;
+        extended next hop on;
+        import where is_valid_network();
+        export where source = RTS_BGP || source = RTS_STATIC;
+    };
+    ipv6 {
+        igp table master6;
+        next hop self;
+        import where is_valid_network_v6();
+        export where source = RTS_BGP || source = RTS_STATIC;
+    };
+}
+
+# Add protocol bgp ibgp_<peer> from ibgp_peers blocks per node
+
+template bgp dnpeers {
+    local as OWNAS;
+    path metric 1;
+
+    ipv4 {
+        extended next hop on;
+        import filter {
+            if is_valid_network() && !is_self_net() && bgp_path.len <= 64 then {
+                if (roa_check(dn42_roa, net, bgp_path.last) != ROA_VALID) then {
+                    print "[dn42] ROA check failed for ", net, " ASN ", bgp_path.last;
+                    reject;
+                } else {
+                    dn42_apply_te_localpref();
+                    accept;
+                }
+            } else reject;
+        };
+        export filter {
+            if is_self_net() && source = RTS_STATIC then {
+                bgp_community.add((64511, OWNREGION));
+                bgp_community.add((64511, 25));
+                bgp_community.add((64511, 34));
+                accept;
+            }
+            reject;
+        };
+        import limit 9000 action block;
+    };
+
+    ipv6 {
+        import filter {
+            if is_valid_network_v6() && !is_self_net_v6() && bgp_path.len <= 64 then {
+                if (roa_check(dn42_roa_v6, net, bgp_path.last) != ROA_VALID) then {
+                    print "[dn42] ROA6 check failed for ", net, " ASN ", bgp_path.last;
+                    reject;
+                } else {
+                    dn42_apply_te_localpref();
+                    accept;
+                }
+            } else reject;
+        };
+        export filter {
+            if is_self_net_v6() && source = RTS_STATIC then {
+                bgp_community.add((64511, OWNREGION));
+                bgp_community.add((64511, 25));
+                bgp_community.add((64511, 34));
+                accept;
+            }
+            reject;
+        };
+        import limit 9000 action block;
+    };
+}
+
+include "/etc/bird/dn42/peers/*.conf";

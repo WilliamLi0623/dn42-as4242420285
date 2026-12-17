@@ -1,0 +1,12 @@
+[Unit]
+Description=DN42 Isolated Network Namespace and WireGuard Mesh
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/dn42-netns-up.sh
+
+[Install]
+WantedBy=multi-user.target
