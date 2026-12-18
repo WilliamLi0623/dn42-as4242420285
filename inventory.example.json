@@ -30,7 +30,7 @@
       "underlay_ip_placeholder": "198.51.100.12"
     },
     {
-      "name": "osa",
+      "name": "kix",
       "region": "Osaka, JP",
       "dn42_region_community": 52,
       "router_id": "172.21.114.195",

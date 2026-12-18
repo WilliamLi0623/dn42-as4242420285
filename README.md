@@ -11,13 +11,13 @@ flowchart LR
     STOR["Sidereal Toronto (AS4242422016)"] -->|eBGP MP-BGP + WG| WAT
     KLA["Kioubit LA (AS4242423914)"] -->|eBGP MP-BGP + WG| SJC
     STYO["Sidereal Tokyo (AS4242422016)"] -->|eBGP MP-BGP + WG| TYO
-    KHK["Kioubit HK (AS4242423914)"] -->|eBGP MP-BGP + WG| OSA
+    KHK["Kioubit HK (AS4242423914)"] -->|eBGP MP-BGP + WG| KIX
 
     subgraph Backbone["AS4242420285 (netns: dn42, Babel RTT IGP + iBGP Full Mesh)"]
         WAT["wat (Waterloo Homelab)<br/>172.21.114.197/32<br/>fd64:1031:4cf0:5::1/128"] <-->|WG MTU 1280 over Tailscale| SJC["sjc (San Jose OCI)<br/>172.21.114.193/32<br/>fd64:1031:4cf0:1::1/128"]
         SJC <-->|WG over OCI DRG| TYO["tyo (Tokyo OCI)<br/>172.21.114.194/32<br/>fd64:1031:4cf0:2::1/128"]
-        SJC <-->|WG over OCI DRG| OSA["osa (Osaka OCI)<br/>172.21.114.195/32<br/>fd64:1031:4cf0:3::1/128"]
-        TYO <-->|WG over OCI DRG| OSA
+        SJC <-->|WG over OCI DRG| KIX["kix (Osaka OCI)<br/>172.21.114.195/32<br/>fd64:1031:4cf0:3::1/128"]
+        TYO <-->|WG over OCI DRG| KIX
     end
 ```
 
@@ -27,7 +27,7 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `sjc` | San Jose, US | OCI DRG / Public | `172.21.114.193/32` | `fd64:1031:4cf0:1::1/128` | `44` (North America-W) |
 | `tyo` | Tokyo, JP | OCI DRG / Public | `172.21.114.194/32` | `fd64:1031:4cf0:2::1/128` | `52` (Asia-E) |
-| `osa` | Osaka, JP | OCI DRG / Public | `172.21.114.195/32` | `fd64:1031:4cf0:3::1/128` | `52` (Asia-E) |
+| `kix` | Osaka, JP | OCI DRG / Public | `172.21.114.195/32` | `fd64:1031:4cf0:3::1/128` | `52` (Asia-E) |
 | `wat` | Waterloo, CA | Tailscale -> `sjc` | `172.21.114.197/32` | `fd64:1031:4cf0:5::1/128` | `42` (North America-E) |
 | **Anycast VIP** | All healthy PoPs | `dn42-anycast` | `172.21.114.254/32` | `fd64:1031:4cf0:ffff::1/128` | Babel closest-RTT |
 
@@ -56,8 +56,8 @@ flowchart LR
    - `dn42-anycast-server.py` binds `[::]:80` (`IPV6_V6ONLY=0`) serving `/`, `/json`, `/healthz`, and read-only Looking Glass `/lg`.
    - `dn42-anycast-health.sh` polls `http://127.0.0.1:80/healthz` every 2s; on 2 consecutive failures (or `/run/dn42-anycast/drain`), it removes the VIPs from `dn42-anycast`, triggering automatic Babel failover across regions.
    - Live drills verified:
-     - Single-PoP drain (`tyo` -> `osa` in ~9 ms)
-     - Dual-PoP drain (`tyo` + `osa` -> `sjc` across the Pacific at ~101–108 ms)
+     - Single-PoP drain (`tyo` -> `kix` in ~9 ms)
+     - Dual-PoP drain (`tyo` + `kix` -> `sjc` across the Pacific at ~101–108 ms)
      - Automatic recovery when drain marker is removed.
 
 5. **Prometheus & Grafana Observability**
