@@ -1,98 +1,1469 @@
 {
-  "annotations": { "list": [] },
+  "annotations": {
+    "list": []
+  },
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
   "id": null,
   "links": [],
-  "panels": [
-    {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "fieldConfig": {
-        "defaults": {
-          "mappings": [
-            { "options": { "0": { "color": "red", "text": "DOWN" }, "1": { "color": "green", "text": "UP" } }, "type": "value" }
-          ],
-          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] }
-        }
-      },
-      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
-      "id": 1,
-      "title": "BGP Sessions Up (eBGP + iBGP)",
-      "type": "stat",
-      "targets": [ { "expr": "dn42_bgp_session_up", "legendFormat": "{{pop}} / {{peer}} ({{type}})" } ]
-    },
-    {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "fieldConfig": {
-        "defaults": {
-          "mappings": [
-            { "options": { "0": { "color": "orange", "text": "WITHDRAWN" }, "1": { "color": "green", "text": "ANNOUNCED" } }, "type": "value" }
-          ],
-          "thresholds": { "mode": "absolute", "steps": [ { "color": "orange", "value": null }, { "color": "green", "value": 1 } ] }
-        }
-      },
-      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 0 },
-      "id": 2,
-      "title": "Anycast VIP Status (172.21.114.254)",
-      "type": "stat",
-      "targets": [ { "expr": "dn42_anycast_announced", "legendFormat": "{{pop}}" } ]
-    },
-    {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "fieldConfig": { "defaults": { "unit": "s" } },
-      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 0 },
-      "id": 3,
-      "title": "WireGuard Handshake Age (s)",
-      "type": "stat",
-      "targets": [ { "expr": "dn42_wg_handshake_age_seconds", "legendFormat": "{{pop}} / {{iface}}" } ]
-    },
-    {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "fieldConfig": { "defaults": { "unit": "ms" } },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
-      "id": 4,
-      "title": "Babel Inter-Region RTT (ms)",
-      "type": "timeseries",
-      "targets": [ { "expr": "dn42_babel_neighbor_rtt_ms", "legendFormat": "{{pop}} -> {{iface}}" } ]
-    },
-    {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
-      "id": 5,
-      "title": "Global DN42 Prefixes (master4 / master6)",
-      "type": "timeseries",
-      "targets": [ { "expr": "dn42_networks_total{table=~\"master4|master6\"}", "legendFormat": "{{pop}} / {{table}}" } ]
-    },
-    {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 14 },
-      "id": 6,
-      "title": "RPKI ROA Table Entries",
-      "type": "timeseries",
-      "targets": [ { "expr": "dn42_routes_total{table=~\"dn42_roa|dn42_roa_v6\"}", "legendFormat": "{{pop}} / {{table}}" } ]
-    },
-    {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 14 },
-      "id": 7,
-      "title": "BGP Routes Imported per Peer",
-      "type": "timeseries",
-      "targets": [ { "expr": "dn42_bgp_routes_imported", "legendFormat": "{{pop}} / {{peer}} ({{afi}})" } ]
-    },
-    {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 14 },
-      "id": 8,
-      "title": "Strict No-Transit Audit (eBGP Exported = 1)",
-      "type": "timeseries",
-      "targets": [ { "expr": "dn42_bgp_routes_exported{type=\"ebgp\"}", "legendFormat": "{{pop}} / {{peer}} ({{afi}})" } ]
-    }
-  ],
+  "refresh": "10s",
   "schemaVersion": 39,
-  "tags": ["dn42", "bgp", "anycast", "bird2"],
-  "time": { "from": "now-6h", "to": "now" },
+  "tags": [
+    "dn42",
+    "bgp",
+    "anycast",
+    "bird2",
+    "geomap"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "pop",
+        "label": "PoP",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "victoriametrics"
+        },
+        "query": {
+          "query": "label_values(dn42_anycast_announced, pop)",
+          "refId": "StandardVariableQuery"
+        },
+        "definition": "label_values(dn42_anycast_announced, pop)",
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "hide": 0
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
   "title": "DN42 AS4242420285 Multi-Region Backbone",
   "uid": "dn42-as4242420285",
-  "version": 1
+  "version": 10,
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "PoPs Online",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 3
+              },
+              {
+                "color": "green",
+                "value": 4
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(dn42_anycast_announced == 1)",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "BGP Up",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 12
+              },
+              {
+                "color": "green",
+                "value": 16
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(dn42_bgp_session_up)",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "IPv4 Prefixes",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(dn42_networks_total{table=\"master4\"})",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "IPv6 Prefixes",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "purple",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(dn42_networks_total{table=\"master6\"})",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "RPKI ROAs",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(dn42_routes_total{table=\"dn42_roa\"}) + max(dn42_routes_total{table=\"dn42_roa_v6\"})",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "eBGP Export",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "orange",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "color": "green",
+                  "text": "PASS (1)"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(dn42_bgp_routes_exported{peer=~\"peer_.*\"})",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "geomap",
+      "title": "AS4242420285 Global Backbone Topology",
+      "description": "Pacific-centered trans-Pacific submarine cable arcs (antimeridian-split, legal WGS84 [-180, 180]) auto-driven by dn42_pop_info & dn42_backbone_link_rtt_ms.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 13,
+        "w": 16,
+        "x": 0,
+        "y": 4
+      },
+      "options": {
+        "basemap": {
+          "type": "xyz",
+          "name": "ArcGIS Dark Gray",
+          "noRepeat": false,
+          "config": {
+            "url": "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+            "attribution": "Tiles © <a href=\"https://www.esri.com/\">Esri</a> — Dark Gray Canvas"
+          }
+        },
+        "view": {
+          "id": "coords",
+          "lat": 36,
+          "lon": 175,
+          "zoom": 2.0
+        },
+        "controls": {
+          "showZoom": true,
+          "mouseWheelZoom": true,
+          "showAttribution": true,
+          "showScale": true,
+          "showDebug": false,
+          "showMeasure": false
+        },
+        "tooltip": {
+          "mode": "details"
+        },
+        "layers": [
+          {
+            "type": "network",
+            "name": "Backbone Routes",
+            "location": {
+              "mode": "coords",
+              "latitude": "lat",
+              "longitude": "lon"
+            },
+            "config": {
+              "arrow": 0,
+              "showLegend": false,
+              "style": {
+                "color": {
+                  "fixed": "rgba(0,0,0,0)"
+                },
+                "opacity": 0,
+                "size": {
+                  "fixed": 0,
+                  "min": 0,
+                  "max": 0
+                },
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/circle.svg"
+                },
+                "text": {
+                  "mode": "fixed",
+                  "fixed": ""
+                }
+              },
+              "edgeStyle": {
+                "color": {
+                  "field": "Value #B",
+                  "fixed": "#5794F2"
+                },
+                "opacity": 0.9,
+                "size": {
+                  "fixed": 3,
+                  "min": 2,
+                  "max": 5
+                },
+                "text": {
+                  "mode": "fixed",
+                  "fixed": ""
+                }
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "DN42 PoPs",
+            "filterData": {
+              "id": "byRefId",
+              "options": "D"
+            },
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "lat",
+              "longitude": "lon"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "color": {
+                  "field": "Value #D",
+                  "fixed": "#73BF69"
+                },
+                "opacity": 0.95,
+                "size": {
+                  "fixed": 8,
+                  "min": 6,
+                  "max": 12
+                },
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/circle.svg"
+                },
+                "symbolAlign": {
+                  "horizontal": "center",
+                  "vertical": "center"
+                },
+                "text": {
+                  "mode": "field",
+                  "field": "label"
+                },
+                "textConfig": {
+                  "fontSize": 12,
+                  "offsetX": 0,
+                  "offsetY": -13,
+                  "textAlign": "center",
+                  "textBaseline": "bottom"
+                }
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "Backbone RTT Labels",
+            "filterData": {
+              "id": "byRefId",
+              "options": "C"
+            },
+            "tooltip": false,
+            "location": {
+              "mode": "coords",
+              "latitude": "lat",
+              "longitude": "lon"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "color": {
+                  "field": "Value #C",
+                  "fixed": "#FADE2A"
+                },
+                "opacity": 0,
+                "size": {
+                  "fixed": 1
+                },
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": ""
+                },
+                "text": {
+                  "mode": "field",
+                  "field": "Value #C"
+                },
+                "textConfig": {
+                  "fontSize": 12,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "textAlign": "center",
+                  "textBaseline": "middle"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(min by (pop) (dn42_bgp_session_up) * on(pop) max by (pop) (dn42_anycast_announced)) * on(pop) group_left(id, label, city, lat, lon) max by (pop, id, label, city, lat, lon) (dn42_pop_info) or label_set(vector(-1), \"id\", \"wp_tyo_1\", \"lat\", \"40.8\", \"lon\", \"154.0\") or label_set(vector(-1), \"id\", \"wp_tyo_2\", \"lat\", \"44.2\", \"lon\", \"168.0\") or label_set(vector(-1), \"id\", \"wp_tyo_e\", \"lat\", \"45.2\", \"lon\", \"179.99\") or label_set(vector(-1), \"id\", \"wp_tyo_w\", \"lat\", \"45.2\", \"lon\", \"-179.99\") or label_set(vector(-1), \"id\", \"wp_tyo_3\", \"lat\", \"44.0\", \"lon\", \"-162.0\") or label_set(vector(-1), \"id\", \"wp_tyo_4\", \"lat\", \"41.2\", \"lon\", \"-142.0\") or label_set(vector(-1), \"id\", \"wp_kix_1\", \"lat\", \"34.0\", \"lon\", \"150.0\") or label_set(vector(-1), \"id\", \"wp_kix_2\", \"lat\", \"35.0\", \"lon\", \"165.0\") or label_set(vector(-1), \"id\", \"wp_kix_e\", \"lat\", \"36.0\", \"lon\", \"179.99\") or label_set(vector(-1), \"id\", \"wp_kix_w\", \"lat\", \"36.0\", \"lon\", \"-179.99\") or label_set(vector(-1), \"id\", \"wp_kix_3\", \"lat\", \"37.0\", \"lon\", \"-160.0\") or label_set(vector(-1), \"id\", \"wp_kix_4\", \"lat\", \"37.5\", \"lon\", \"-140.0\")",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "max by (source, target) (dn42_backbone_link_rtt_ms{source=\"kix\",target=\"tyo\"}) or max by (source, target) (dn42_backbone_link_rtt_ms{source=\"sjc\",target=\"wat\"}) or max by (source, target) (dn42_backbone_link_rtt_ms{source!~\"kix|sjc\"} or dn42_backbone_link_rtt_ms{source=\"kix\",target!~\"sjc|tyo\"} or dn42_backbone_link_rtt_ms{source=\"sjc\",target!~\"tyo|wat\"}) or label_set(max(dn42_backbone_link_rtt_ms{source=\"sjc\",target=\"tyo\"}), \"source\", \"tyo\", \"target\", \"wp_tyo_1\") or label_set(max(dn42_backbone_link_rtt_ms{source=\"sjc\",target=\"tyo\"}), \"source\", \"wp_tyo_1\", \"target\", \"wp_tyo_2\") or label_set(max(dn42_backbone_link_rtt_ms{source=\"sjc\",target=\"tyo\"}), \"source\", \"wp_tyo_2\", \"target\", \"wp_tyo_e\") or label_set(max(dn42_backbone_link_rtt_ms{source=\"sjc\",target=\"tyo\"}), \"source\", \"wp_tyo_w\", \"target\", \"wp_tyo_3\") or label_set(max(dn42_backbone_link_rtt_ms{source=\"sjc\",target=\"tyo\"}), \"source\", \"wp_tyo_3\", \"target\", \"wp_tyo_4\") or label_set(max(dn42_backbone_link_rtt_ms{source=\"sjc\",target=\"tyo\"}), \"source\", \"wp_tyo_4\", \"target\", \"sjc\") or label_set(max(dn42_backbone_link_rtt_ms{source=\"kix\",target=\"sjc\"}), \"source\", \"kix\", \"target\", \"wp_kix_1\") or label_set(max(dn42_backbone_link_rtt_ms{source=\"kix\",target=\"sjc\"}), \"source\", \"wp_kix_1\", \"target\", \"wp_kix_2\") or label_set(max(dn42_backbone_link_rtt_ms{source=\"kix\",target=\"sjc\"}), \"source\", \"wp_kix_2\", \"target\", \"wp_kix_e\") or label_set(max(dn42_backbone_link_rtt_ms{source=\"kix\",target=\"sjc\"}), \"source\", \"wp_kix_w\", \"target\", \"wp_kix_3\") or label_set(max(dn42_backbone_link_rtt_ms{source=\"kix\",target=\"sjc\"}), \"source\", \"wp_kix_3\", \"target\", \"wp_kix_4\") or label_set(max(dn42_backbone_link_rtt_ms{source=\"kix\",target=\"sjc\"}), \"source\", \"wp_kix_4\", \"target\", \"sjc\")",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "C",
+          "expr": "label_set(max(dn42_backbone_link_rtt_ms{source=\"sjc\",target=\"tyo\"}), \"lat\", \"47.2\", \"lon\", \"-170.0\", \"link\", \"TYO↔SJC\") or label_set(max(dn42_backbone_link_rtt_ms{source=\"kix\",target=\"sjc\"}), \"lat\", \"33.5\", \"lon\", \"-170.0\", \"link\", \"KIX↔SJC\") or label_set(max(dn42_backbone_link_rtt_ms{source=\"sjc\",target=\"wat\"}), \"lat\", \"43.5\", \"lon\", \"-101.0\", \"link\", \"SJC↔WAT\")",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "D",
+          "expr": "(min by (pop) (dn42_bgp_session_up) * on(pop) max by (pop) (dn42_anycast_announced)) * on(pop) group_left(id, label, city, lat, lon) max by (pop, id, label, city, lat, lon) (dn42_pop_info)",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "lat",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "lon",
+                "destinationType": "number"
+              }
+            ],
+            "fields": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#73BF69",
+                      "value": null
+                    },
+                    {
+                      "color": "#5794F2",
+                      "value": 30
+                    },
+                    {
+                      "color": "#FADE2A",
+                      "value": 85
+                    },
+                    {
+                      "color": "#F2495C",
+                      "value": 130
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #C"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#73BF69",
+                      "value": null
+                    },
+                    {
+                      "color": "#5794F2",
+                      "value": 30
+                    },
+                    {
+                      "color": "#FADE2A",
+                      "value": 85
+                    },
+                    {
+                      "color": "#F2495C",
+                      "value": 130
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #D"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#F2495C",
+                      "value": null
+                    },
+                    {
+                      "color": "#73BF69",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "color": "#F2495C",
+                        "text": "DEGRADED"
+                      },
+                      "1": {
+                        "color": "#73BF69",
+                        "text": "HEALTHY"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Anycast VIP (172.21.114.254)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 16,
+        "y": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "color": "orange",
+                  "text": "WITHDRAWN"
+                },
+                "1": {
+                  "color": "green",
+                  "text": "ANNOUNCED"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "orange",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dn42_anycast_announced",
+          "legendFormat": "{{pop}}",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "bargauge",
+      "title": "Live Inter-PoP Backbone RTT",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "max": 150,
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "blue",
+                "value": 30
+              },
+              {
+                "color": "yellow",
+                "value": 85
+              },
+              {
+                "color": "red",
+                "value": 130
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (source, target) (dn42_backbone_link_rtt_ms)",
+          "legendFormat": "{{source}} ↔ {{target}}",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "type": "row",
+      "title": "BGP Sessions & Latency",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      },
+      "panels": []
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "BGP Peer Matrix (eBGP & iBGP)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 14,
+        "x": 0,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (pop, peer) (dn42_bgp_session_up{pop=~\"$pop\"})",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (pop, peer) (dn42_bgp_routes_imported{afi=\"ipv4\",pop=~\"$pop\"})",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "C",
+          "expr": "sum by (pop, peer) (dn42_bgp_routes_imported{afi=\"ipv6\",pop=~\"$pop\"})",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "D",
+          "expr": "sum by (pop, peer) (dn42_bgp_routes_exported{afi=\"ipv4\",pop=~\"$pop\"})",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "E",
+          "expr": "sum by (pop, peer) (dn42_bgp_routes_exported{afi=\"ipv6\",pop=~\"$pop\"})",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "pop": 0,
+              "peer": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "Value #D": 5,
+              "Value #E": 6
+            },
+            "renameByName": {
+              "pop": "PoP",
+              "peer": "Peer",
+              "Value #A": "Session",
+              "Value #B": "IPv4 In",
+              "Value #C": "IPv6 In",
+              "Value #D": "IPv4 Out",
+              "Value #E": "IPv6 Out"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "PoP",
+            "desc": false
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Session"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "center"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "color": "red",
+                        "text": "DOWN"
+                      },
+                      "1": {
+                        "color": "green",
+                        "text": "UP"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Babel Inter-Region RTT History (ms)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 10,
+        "x": 14,
+        "y": 18
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dn42_babel_neighbor_rtt_ms{pop=~\"$pop\"}",
+          "legendFormat": "{{pop}} -> {{iface}}"
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "type": "row",
+      "title": "Routing Tables, RPKI ROA & WireGuard Health",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "panels": []
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Global DN42 Prefixes (master4 / master6)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dn42_networks_total{table=~\"master4|master6\",pop=~\"$pop\"}",
+          "legendFormat": "{{pop}} / {{table}}"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "RPKI ROA Table Entries (v4 / v6)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dn42_routes_total{table=~\"dn42_roa|dn42_roa_v6\",pop=~\"$pop\"}",
+          "legendFormat": "{{pop}} / {{table}}"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "bargauge",
+      "title": "WireGuard Handshake Freshness (s)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "max": 300,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 150
+              },
+              {
+                "color": "red",
+                "value": 240
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "basic",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dn42_wg_handshake_age_seconds{pop=~\"$pop\"}",
+          "legendFormat": "{{pop}} / {{iface}}",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "BGP Routes Imported per Peer",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 36
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dn42_bgp_routes_imported{pop=~\"$pop\"}",
+          "legendFormat": "{{pop}} / {{peer}} ({{afi}})"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Strict No-Transit Audit — eBGP Exported (Must = 1)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 36
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line+area"
+            }
+          },
+          "min": 0,
+          "max": 3,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "orange",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dn42_bgp_routes_exported{peer=~\"peer_.*\",pop=~\"$pop\"}",
+          "legendFormat": "{{pop}} / {{peer}} ({{afi}})"
+        }
+      ]
+    }
+  ]
 }
